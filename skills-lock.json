@@ -1,0 +1,37 @@
+{
+  "skills": {
+    "dart-run-static-analysis": {
+      "commit": "f8b0bb938461e87c0fd0bd440f9777b7febc6c76",
+      "computedHash": "fa93216b2e985fe86cffbc7f9734361205cbe6c7c8d46b21a87beea19bea2066",
+      "installMode": "copy",
+      "skillPath": "skills/dart-run-static-analysis/SKILL.md",
+      "source": "dart-lang/skills",
+      "sourceType": "github"
+    },
+    "flutter-add-widget-test": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "5cfab5fd20d6b84e28e9b9cc278ac0c3fb2c89a7e850f2b900749b14cb367bbf",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-add-widget-test/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-fix-layout-issues": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "66c9d468f894704bfd760c9c6f60651e634fadb099f1977ab9d4e2bf73eb5fc1",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-fix-layout-issues/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-setup-declarative-routing": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "566264ee0f746a8b4d571a0dec69d3d3f09c246591a3393d1fb67783661465bf",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-setup-declarative-routing/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
