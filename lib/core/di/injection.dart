@@ -15,6 +15,22 @@ import 'package:studybuddy/features/auth/presentation/cubit/forgot_password_cubi
 import 'package:studybuddy/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:studybuddy/features/auth/presentation/cubit/profile_cubit.dart';
 import 'package:studybuddy/features/auth/presentation/cubit/register_cubit.dart';
+import 'package:studybuddy/features/notes/data/repositories/notes_repository_impl.dart';
+import 'package:studybuddy/features/notes/domain/repositories/notes_repository.dart';
+import 'package:studybuddy/features/notes/domain/usecases/create_note.dart';
+import 'package:studybuddy/features/notes/domain/usecases/delete_note.dart';
+import 'package:studybuddy/features/notes/domain/usecases/get_note.dart';
+import 'package:studybuddy/features/notes/domain/usecases/update_note.dart';
+import 'package:studybuddy/features/notes/domain/usecases/watch_notes.dart';
+import 'package:studybuddy/features/notes/presentation/cubit/note_editor_cubit.dart';
+import 'package:studybuddy/features/notes/presentation/cubit/notes_cubit.dart';
+import 'package:studybuddy/features/subjects/data/repositories/subjects_repository_impl.dart';
+import 'package:studybuddy/features/subjects/domain/repositories/subjects_repository.dart';
+import 'package:studybuddy/features/subjects/domain/usecases/create_subject.dart';
+import 'package:studybuddy/features/subjects/domain/usecases/delete_subject.dart';
+import 'package:studybuddy/features/subjects/domain/usecases/rename_subject.dart';
+import 'package:studybuddy/features/subjects/domain/usecases/watch_subjects.dart';
+import 'package:studybuddy/features/subjects/presentation/cubit/subjects_cubit.dart';
 
 /// Global service locator instance.
 final sl = GetIt.instance;
@@ -29,6 +45,12 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl(), sl()),
   );
+  sl.registerLazySingleton<SubjectsRepository>(
+    () => SubjectsRepositoryImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton<NotesRepository>(
+    () => NotesRepositoryImpl(sl(), sl()),
+  );
 
   // Use cases — Auth
   sl.registerLazySingleton(() => WatchAuthState(sl()));
@@ -40,9 +62,27 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => SendPasswordReset(sl()));
   sl.registerLazySingleton(() => UpdateDisplayName(sl()));
 
+  // Use cases — Subjects
+  sl.registerLazySingleton(() => WatchSubjects(sl()));
+  sl.registerLazySingleton(() => CreateSubject(sl()));
+  sl.registerLazySingleton(() => RenameSubject(sl()));
+  sl.registerLazySingleton(() => DeleteSubject(sl()));
+
+  // Use cases — Notes
+  sl.registerLazySingleton(() => WatchNotes(sl()));
+  sl.registerLazySingleton(() => GetNote(sl()));
+  sl.registerLazySingleton(() => CreateNote(sl()));
+  sl.registerLazySingleton(() => UpdateNote(sl()));
+  sl.registerLazySingleton(() => DeleteNote(sl()));
+
   // Cubits — Auth
   sl.registerFactory(() => LoginCubit(sl()));
   sl.registerFactory(() => RegisterCubit(sl()));
   sl.registerFactory(() => ForgotPasswordCubit(sl()));
   sl.registerFactory(() => ProfileCubit(sl(), sl(), sl()));
+
+  // Cubits — Subjects & Notes
+  sl.registerFactory(() => SubjectsCubit(sl(), sl(), sl(), sl(), sl()));
+  sl.registerFactory(() => NotesCubit(sl(), sl(), sl(), sl()));
+  sl.registerFactory(() => NoteEditorCubit(sl(), sl(), sl(), sl()));
 }

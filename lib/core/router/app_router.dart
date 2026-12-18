@@ -8,6 +8,10 @@ import 'package:studybuddy/features/auth/presentation/pages/forgot_password_page
 import 'package:studybuddy/features/auth/presentation/pages/login_page.dart';
 import 'package:studybuddy/features/auth/presentation/pages/profile_page.dart';
 import 'package:studybuddy/features/auth/presentation/pages/register_page.dart';
+import 'package:studybuddy/features/notes/presentation/pages/note_editor_page.dart';
+import 'package:studybuddy/features/notes/presentation/pages/subject_notes_page.dart';
+import 'package:studybuddy/features/subjects/domain/entities/subject.dart';
+import 'package:studybuddy/features/subjects/presentation/pages/subjects_page.dart';
 
 /// Route path constants for the application.
 abstract final class AppRoutes {
@@ -75,33 +79,27 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.subjects,
-        builder: (context, _) => _PlaceholderPage(
-          title: 'Subjects',
-          actions: [
-            IconButton(
-              tooltip: 'Profile',
-              icon: const Icon(Icons.person_outline),
-              onPressed: () => context.push(AppRoutes.profile),
-            ),
-          ],
-        ),
+        builder: (_, _) => const SubjectsPage(),
       ),
       GoRoute(
         path: AppRoutes.subjectNotes,
-        builder: (_, state) => _PlaceholderPage(
-          title: 'Subject Notes (${state.pathParameters['subjectId']})',
+        builder: (_, state) => SubjectNotesPage(
+          subjectId: state.pathParameters['subjectId']!,
+          initialSubject: state.extra is Subject
+              ? state.extra as Subject
+              : null,
         ),
       ),
       GoRoute(
         path: AppRoutes.noteNew,
-        builder: (_, state) => _PlaceholderPage(
-          title: 'New Note (${state.pathParameters['subjectId']})',
-        ),
+        builder: (_, state) =>
+            NoteEditorPage(subjectId: state.pathParameters['subjectId']!),
       ),
       GoRoute(
         path: AppRoutes.noteEditor,
-        builder: (_, state) => _PlaceholderPage(
-          title: 'Note Editor (${state.pathParameters['noteId']})',
+        builder: (_, state) => NoteEditorPage(
+          subjectId: state.pathParameters['subjectId']!,
+          noteId: state.pathParameters['noteId'],
         ),
       ),
       GoRoute(
@@ -116,15 +114,14 @@ GoRouter createAppRouter({
 }
 
 class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.title, this.actions});
+  const _PlaceholderPage({required this.title});
 
   final String title;
-  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title), actions: actions),
+      appBar: AppBar(title: Text(title)),
       body: Center(child: Text(title)),
     );
   }

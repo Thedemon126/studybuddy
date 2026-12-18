@@ -13,6 +13,8 @@ import 'package:studybuddy/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:studybuddy/features/auth/presentation/cubit/login_state.dart';
 import 'package:studybuddy/features/auth/presentation/cubit/register_cubit.dart';
 import 'package:studybuddy/features/auth/presentation/cubit/register_state.dart';
+import 'package:studybuddy/features/subjects/presentation/cubit/subjects_cubit.dart';
+import 'package:studybuddy/features/subjects/presentation/cubit/subjects_state.dart';
 
 class MockWatchAuthState extends Mock implements WatchAuthState {}
 
@@ -23,12 +25,16 @@ class MockLoginCubit extends MockCubit<LoginState> implements LoginCubit {}
 class MockRegisterCubit extends MockCubit<RegisterState>
     implements RegisterCubit {}
 
+class MockSubjectsCubit extends MockCubit<SubjectsState>
+    implements SubjectsCubit {}
+
 void main() {
   late StreamController<AppUser?> authController;
   late MockWatchAuthState watchAuthState;
   late MockGetCurrentUser getCurrentUser;
   late MockLoginCubit loginCubit;
   late MockRegisterCubit registerCubit;
+  late MockSubjectsCubit subjectsCubit;
 
   const user = AppUser(
     id: 'uid-1',
@@ -43,8 +49,10 @@ void main() {
     getCurrentUser = MockGetCurrentUser();
     loginCubit = MockLoginCubit();
     registerCubit = MockRegisterCubit();
+    subjectsCubit = MockSubjectsCubit();
 
     when(() => watchAuthState()).thenAnswer((_) => authController.stream);
+    when(() => subjectsCubit.start()).thenAnswer((_) async {});
     whenListen(
       loginCubit,
       const Stream<LoginState>.empty(),
@@ -55,9 +63,18 @@ void main() {
       const Stream<RegisterState>.empty(),
       initialState: const RegisterState(),
     );
+    whenListen(
+      subjectsCubit,
+      const Stream<SubjectsState>.empty(),
+      initialState: const SubjectsState(
+        status: SubjectsStatus.success,
+        hasLoaded: true,
+      ),
+    );
 
     sl.registerFactory<LoginCubit>(() => loginCubit);
     sl.registerFactory<RegisterCubit>(() => registerCubit);
+    sl.registerFactory<SubjectsCubit>(() => subjectsCubit);
   });
 
   tearDown(() async {
