@@ -170,6 +170,33 @@ void main() {
       expect(generator.configs.single.responseSchema, isNotNull);
     });
 
+    test('quiz schema constrains counts and correct answer bounds', () async {
+      final generator = FakeStructuredGenerator((_, _) => validQuizResponse());
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await repository.generateQuiz(note);
+
+      final schema = generator.configs.single.responseSchema!.toJson();
+      final rootProperties = schema['properties'] as Map<String, Object>;
+      final questions = rootProperties['questions'] as Map<String, Object>;
+      expect(questions['minItems'], AiConfig.quizSize);
+      expect(questions['maxItems'], AiConfig.quizSize);
+
+      final questionProperties =
+          (questions['items'] as Map<String, Object>)['properties']
+              as Map<String, Object>;
+      final options = questionProperties['options'] as Map<String, Object>;
+      expect(options['minItems'], 4);
+      expect(options['maxItems'], 4);
+
+      final correctIndex =
+          questionProperties['correctIndex'] as Map<String, Object>;
+      expect(correctIndex['minimum'], 0.0);
+      expect(correctIndex['maximum'], 3.0);
+    });
+
     test('sends only the note title and content as note data', () async {
       final generator = FakeStructuredGenerator((_, _) => validQuizResponse());
       final repository = StudyAiRepositoryImpl(
@@ -222,6 +249,26 @@ void main() {
             (failure) => failure.message,
             'message',
             'AI is busy right now. Try again later.',
+          ),
+        ),
+      );
+    });
+
+    test('maps HTTP 429 errors to the rate-limit message', () async {
+      final generator = FakeStructuredGenerator(
+        (_, _) => throw FirebaseAIException('HTTP 429: Too Many Requests'),
+      );
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await expectLater(
+        repository.generateQuiz(note),
+        throwsA(
+          isA<AiFailure>().having(
+            (failure) => failure.message,
+            'message',
+            'Too many requests, wait a minute and try again.',
           ),
         ),
       );

@@ -46,15 +46,24 @@ class StudyAiRepositoryImpl implements StudyAiRepository {
   static const AiFailure _busyAiFailure = AiFailure(
     'AI is busy right now. Try again later.',
   );
+  static const AiFailure _rateLimitAiFailure = AiFailure(
+    'Too many requests, wait a minute and try again.',
+  );
 
   static final Schema _quizSchema = Schema.object(
     properties: {
       'questions': Schema.array(
+        minItems: AiConfig.quizSize,
+        maxItems: AiConfig.quizSize,
         items: Schema.object(
           properties: {
             'question': Schema.string(),
-            'options': Schema.array(items: Schema.string()),
-            'correctIndex': Schema.integer(),
+            'options': Schema.array(
+              minItems: 4,
+              maxItems: 4,
+              items: Schema.string(),
+            ),
+            'correctIndex': Schema.integer(minimum: 0, maximum: 3),
             'explanation': Schema.string(),
           },
         ),
@@ -197,6 +206,9 @@ Rules:
 
   static AiFailure _mapFirebaseAiException(FirebaseAIException e) {
     final message = e.message.toLowerCase();
+    if (message.contains('429') || message.contains('too many requests')) {
+      return _rateLimitAiFailure;
+    }
     if (message.contains('quota') ||
         message.contains('rate') ||
         message.contains('unavailable') ||
