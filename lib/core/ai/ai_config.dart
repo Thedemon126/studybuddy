@@ -10,6 +10,9 @@ abstract final class AiConfig {
   /// Number of questions in one generated quiz.
   static const int quizSize = 5;
 
+  /// Number of cards in one generated flashcard deck.
+  static const int flashcardCount = 8;
+
   /// Maximum character length for note content sent to the model.
   static const int maxNoteContentLength = 20000;
 }

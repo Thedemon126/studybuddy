@@ -2,7 +2,9 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:studybuddy/core/ai/ai_config.dart';
 import 'package:studybuddy/core/error/failure.dart';
 import 'package:studybuddy/features/notes/domain/entities/note.dart';
+import 'package:studybuddy/features/study_tools/data/models/flashcard_response_parser.dart';
 import 'package:studybuddy/features/study_tools/data/models/quiz_response_parser.dart';
+import 'package:studybuddy/features/study_tools/domain/entities/flashcard.dart';
 import 'package:studybuddy/features/study_tools/domain/entities/quiz_question.dart';
 import 'package:studybuddy/features/study_tools/domain/repositories/study_ai_repository.dart';
 
@@ -35,6 +37,8 @@ class StudyAiRepositoryImpl implements StudyAiRepository {
   final AiTextGeneratorFactory _generatorFactory;
   final AiStructuredGeneratorFactory _structuredGeneratorFactory;
 
+  static const FlashcardResponseParser _flashcardParser =
+      FlashcardResponseParser();
   static const QuizResponseParser _quizParser = QuizResponseParser();
   static const AiFailure _invalidAiFailure = AiFailure(
     "AI couldn't generate this. Try again.",
@@ -61,6 +65,23 @@ class StudyAiRepositoryImpl implements StudyAiRepository {
   static final GenerationConfig _quizGenerationConfig = GenerationConfig(
     responseMimeType: 'application/json',
     responseSchema: _quizSchema,
+  );
+
+  static final Schema _flashcardSchema = Schema.object(
+    properties: {
+      'flashcards': Schema.array(
+        minItems: AiConfig.flashcardCount,
+        maxItems: AiConfig.flashcardCount,
+        items: Schema.object(
+          properties: {'front': Schema.string(), 'back': Schema.string()},
+        ),
+      ),
+    },
+  );
+
+  static final GenerationConfig _flashcardGenerationConfig = GenerationConfig(
+    responseMimeType: 'application/json',
+    responseSchema: _flashcardSchema,
   );
 
   static AiTextGenerator _firebaseGenerator(String modelName) {
@@ -105,6 +126,17 @@ Rules:
 - Do not add information that is not in the note.
 ''';
 
+  static const String _flashcardPrompt =
+      '''
+You are a study assistant. Create flashcards from the student's note.
+Rules:
+- Use the same language as the note.
+- Return exactly ${AiConfig.flashcardCount} cards.
+- Put a question or term on the front.
+- Put the answer on the back in at most 30 words.
+- Do not add information that is not in the note.
+''';
+
   @override
   Future<String> summarize(Note note) async {
     try {
@@ -136,6 +168,24 @@ Rules:
         'Note title: ${note.title}\n\nNote content:\n${note.content}',
       ], _quizGenerationConfig);
       return _quizParser.parse(generated);
+    } on Failure {
+      rethrow;
+    } on FirebaseAIException catch (e) {
+      throw _mapFirebaseAiException(e);
+    } catch (_) {
+      throw _invalidAiFailure;
+    }
+  }
+
+  @override
+  Future<List<Flashcard>> generateFlashcards(Note note) async {
+    try {
+      final generate = _structuredGeneratorFactory(AiConfig.modelName);
+      final generated = await generate([
+        _flashcardPrompt,
+        'Note title: ${note.title}\n\nNote content:\n${note.content}',
+      ], _flashcardGenerationConfig);
+      return _flashcardParser.parse(generated);
     } on Failure {
       rethrow;
     } on FirebaseAIException catch (e) {

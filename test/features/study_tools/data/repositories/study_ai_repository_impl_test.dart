@@ -55,6 +55,13 @@ String validQuizResponse() => jsonEncode({
   ),
 });
 
+String validFlashcardsResponse() => jsonEncode({
+  'flashcards': List.generate(
+    AiConfig.flashcardCount,
+    (index) => {'front': 'Front ${index + 1}', 'back': 'Back ${index + 1}'},
+  ),
+});
+
 void main() {
   final note = Note(
     id: 'note-id',
@@ -210,6 +217,85 @@ void main() {
 
       await expectLater(
         repository.generateQuiz(note),
+        throwsA(
+          isA<AiFailure>().having(
+            (failure) => failure.message,
+            'message',
+            'AI is busy right now. Try again later.',
+          ),
+        ),
+      );
+    });
+  });
+
+  group('StudyAiRepositoryImpl.generateFlashcards', () {
+    test('returns a validated deck using structured output', () async {
+      final generator = FakeStructuredGenerator(
+        (_, _) => validFlashcardsResponse(),
+      );
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      final flashcards = await repository.generateFlashcards(note);
+
+      expect(flashcards, hasLength(AiConfig.flashcardCount));
+      expect(flashcards.first.front, 'Front 1');
+      expect(generator.modelNames, <String>[AiConfig.modelName]);
+      expect(generator.configs, hasLength(1));
+      expect(generator.configs.single.responseMimeType, 'application/json');
+      expect(generator.configs.single.responseSchema, isNotNull);
+    });
+
+    test('sends only the note title and content as note data', () async {
+      final generator = FakeStructuredGenerator(
+        (_, _) => validFlashcardsResponse(),
+      );
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await repository.generateFlashcards(note);
+
+      final parts = generator.prompts.single;
+      expect(parts[1], contains('Note title: TCP'));
+      expect(parts[1], contains('Note content:\nReliable transport'));
+      expect(parts[1], isNot(contains('note-id')));
+      expect(parts[1], isNot(contains('subject-id')));
+      expect(parts[1], isNot(contains('old summary')));
+      expect(parts[1], isNot(contains('2026')));
+    });
+
+    test('throws AiFailure for an invalid response', () async {
+      final generator = FakeStructuredGenerator(
+        (_, _) => jsonEncode({'flashcards': []}),
+      );
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await expectLater(
+        repository.generateFlashcards(note),
+        throwsA(
+          isA<AiFailure>().having(
+            (failure) => failure.message,
+            'message',
+            "AI couldn't generate this. Try again.",
+          ),
+        ),
+      );
+    });
+
+    test('maps quota errors to the busy message', () async {
+      final generator = FakeStructuredGenerator(
+        (_, _) => throw FirebaseAIException('QUOTA_EXCEEDED'),
+      );
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await expectLater(
+        repository.generateFlashcards(note),
         throwsA(
           isA<AiFailure>().having(
             (failure) => failure.message,

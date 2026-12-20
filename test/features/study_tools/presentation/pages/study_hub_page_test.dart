@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:studybuddy/core/di/injection.dart';
 import 'package:studybuddy/features/notes/domain/entities/note.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/flashcards_cubit.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/flashcards_state.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/quiz_state.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_cubit.dart';
@@ -15,14 +17,19 @@ class MockSummaryCubit extends MockCubit<SummaryState>
 
 class MockQuizCubit extends MockCubit<QuizState> implements QuizCubit {}
 
+class MockFlashcardsCubit extends MockCubit<FlashcardsState>
+    implements FlashcardsCubit {}
+
 void main() {
   late MockSummaryCubit cubit;
   late MockQuizCubit quizCubit;
+  late MockFlashcardsCubit flashcardsCubit;
 
   setUp(() async {
     await sl.reset();
     cubit = MockSummaryCubit();
     quizCubit = MockQuizCubit();
+    flashcardsCubit = MockFlashcardsCubit();
     when(
       () => cubit.load(
         subjectId: any(named: 'subjectId'),
@@ -35,8 +42,14 @@ void main() {
       const Stream<QuizState>.empty(),
       initialState: const QuizState(),
     );
+    whenListen(
+      flashcardsCubit,
+      const Stream<FlashcardsState>.empty(),
+      initialState: const FlashcardsState(),
+    );
     sl.registerFactory<SummaryCubit>(() => cubit);
     sl.registerFactory<QuizCubit>(() => quizCubit);
+    sl.registerFactory<FlashcardsCubit>(() => flashcardsCubit);
   });
 
   tearDown(() async {
@@ -72,6 +85,7 @@ void main() {
     verify(() => cubit.load(subjectId: 'sub-1', noteId: 'n-1')).called(1);
     verifyNever(() => cubit.generate());
     verifyNever(() => quizCubit.generate(note));
+    verifyNever(() => flashcardsCubit.generate(note));
   });
 
   testWidgets('disables every Generate button for a short note', (

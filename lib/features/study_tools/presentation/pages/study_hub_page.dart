@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studybuddy/core/di/injection.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/flashcards_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_state.dart';
@@ -27,6 +28,7 @@ class StudyHubPage extends StatelessWidget {
               sl<SummaryCubit>()..load(subjectId: subjectId, noteId: noteId),
         ),
         BlocProvider(create: (_) => sl<QuizCubit>()),
+        BlocProvider(create: (_) => sl<FlashcardsCubit>()),
       ],
       child: const _StudyHubView(),
     );
@@ -59,7 +61,7 @@ class _StudyHubView extends StatelessWidget {
               children: [
                 const SummaryTab(),
                 QuizTab(note: note),
-                FlashcardsTab(noteContent: note?.content ?? ''),
+                FlashcardsTab(note: note),
               ],
             ),
           );

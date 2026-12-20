@@ -33,14 +33,14 @@ Turn a passive note into active revision: a short summary to re-read, a quiz to 
 - [x] **AC8** — At the end I see my score (x/5) and can *Retry same quiz* or *New quiz*.
 
 **Flashcards (F3.3)** — Should
-- [ ] **AC9** — When I tap *Generate flashcards*, I get 8 cards (front: question or term, back: answer, ≤ 30 words).
-- [ ] **AC10** — Tapping a card flips it; swiping moves to the next; a counter shows `3 / 8`.
+- [x] **AC9** — When I tap *Generate flashcards*, I get 8 cards (front: question or term, back: answer, ≤ 30 words).
+- [x] **AC10** — Tapping a card flips it; swiping moves to the next; a counter shows `3 / 8`.
 
 **All tools**
 - [x] **AC11** — If generation fails or the response is not valid, I see "AI couldn't generate this. Try again." with a *Retry* button, and the app never crashes.
 - [x] **AC12** — Only the note's title and content are sent to the model.
 
-> Scope note: AC11 and AC12 are implemented for the summary and quiz slices. Flashcard generation remains a disabled placeholder in this slice.
+> Scope note: AC11 and AC12 are implemented for the summary, quiz, and flashcard slices.
 
 ## 4. UI
 
