@@ -26,7 +26,9 @@ import 'package:studybuddy/features/notes/presentation/cubit/note_editor_cubit.d
 import 'package:studybuddy/features/notes/presentation/cubit/notes_cubit.dart';
 import 'package:studybuddy/features/study_tools/data/repositories/study_ai_repository_impl.dart';
 import 'package:studybuddy/features/study_tools/domain/repositories/study_ai_repository.dart';
+import 'package:studybuddy/features/study_tools/domain/usecases/generate_quiz.dart';
 import 'package:studybuddy/features/study_tools/domain/usecases/summarize_note.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:studybuddy/features/subjects/data/repositories/subjects_repository_impl.dart';
 import 'package:studybuddy/features/subjects/domain/repositories/subjects_repository.dart';
@@ -82,6 +84,7 @@ Future<void> initDependencies() async {
 
   // Use cases — Study tools
   sl.registerLazySingleton(() => SummarizeNote(sl(), sl()));
+  sl.registerLazySingleton(() => GenerateQuiz(sl()));
 
   // Cubits — Auth
   sl.registerFactory(() => LoginCubit(sl()));
@@ -94,4 +97,5 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => NotesCubit(sl(), sl(), sl(), sl()));
   sl.registerFactory(() => NoteEditorCubit(sl(), sl(), sl(), sl()));
   sl.registerFactory(() => SummaryCubit(sl(), sl()));
+  sl.registerFactory(() => QuizCubit(sl()));
 }

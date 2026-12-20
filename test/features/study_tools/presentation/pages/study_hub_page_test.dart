@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:studybuddy/core/di/injection.dart';
 import 'package:studybuddy/features/notes/domain/entities/note.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/quiz_cubit.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/quiz_state.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_state.dart';
 import 'package:studybuddy/features/study_tools/presentation/pages/study_hub_page.dart';
@@ -11,12 +13,16 @@ import 'package:studybuddy/features/study_tools/presentation/pages/study_hub_pag
 class MockSummaryCubit extends MockCubit<SummaryState>
     implements SummaryCubit {}
 
+class MockQuizCubit extends MockCubit<QuizState> implements QuizCubit {}
+
 void main() {
   late MockSummaryCubit cubit;
+  late MockQuizCubit quizCubit;
 
   setUp(() async {
     await sl.reset();
     cubit = MockSummaryCubit();
+    quizCubit = MockQuizCubit();
     when(
       () => cubit.load(
         subjectId: any(named: 'subjectId'),
@@ -24,7 +30,13 @@ void main() {
       ),
     ).thenAnswer((_) async {});
     when(() => cubit.generate()).thenAnswer((_) async {});
+    whenListen(
+      quizCubit,
+      const Stream<QuizState>.empty(),
+      initialState: const QuizState(),
+    );
     sl.registerFactory<SummaryCubit>(() => cubit);
+    sl.registerFactory<QuizCubit>(() => quizCubit);
   });
 
   tearDown(() async {
@@ -59,6 +71,7 @@ void main() {
     expect(find.text('Flashcards'), findsOneWidget);
     verify(() => cubit.load(subjectId: 'sub-1', noteId: 'n-1')).called(1);
     verifyNever(() => cubit.generate());
+    verifyNever(() => quizCubit.generate(note));
   });
 
   testWidgets('disables every Generate button for a short note', (

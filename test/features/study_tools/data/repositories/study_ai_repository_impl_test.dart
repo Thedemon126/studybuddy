@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studybuddy/core/ai/ai_config.dart';
@@ -21,6 +23,37 @@ class FakeGenerator {
     };
   }
 }
+
+class FakeStructuredGenerator {
+  FakeStructuredGenerator(this._respond);
+
+  final String Function(List<String> parts, GenerationConfig config) _respond;
+  final List<String> modelNames = <String>[];
+  final List<List<String>> prompts = <List<String>>[];
+  final List<GenerationConfig> configs = <GenerationConfig>[];
+
+  AiStructuredGenerator call(String modelName) {
+    modelNames.add(modelName);
+    return (parts, config) async {
+      final captured = List<String>.unmodifiable(parts);
+      prompts.add(captured);
+      configs.add(config);
+      return _respond(captured, config);
+    };
+  }
+}
+
+String validQuizResponse() => jsonEncode({
+  'questions': List.generate(
+    AiConfig.quizSize,
+    (index) => {
+      'question': 'Question ${index + 1}?',
+      'options': ['A', 'B', 'C', 'D'],
+      'correctIndex': index % 4,
+      'explanation': 'Because A.',
+    },
+  ),
+});
 
 void main() {
   final note = Note(
@@ -102,6 +135,81 @@ void main() {
 
       await expectLater(
         repository.summarize(note),
+        throwsA(
+          isA<AiFailure>().having(
+            (failure) => failure.message,
+            'message',
+            'AI is busy right now. Try again later.',
+          ),
+        ),
+      );
+    });
+  });
+
+  group('StudyAiRepositoryImpl.generateQuiz', () {
+    test('returns a validated quiz using structured output', () async {
+      final generator = FakeStructuredGenerator((_, _) => validQuizResponse());
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      final questions = await repository.generateQuiz(note);
+
+      expect(questions, hasLength(AiConfig.quizSize));
+      expect(questions.first.question, 'Question 1?');
+      expect(generator.modelNames, <String>[AiConfig.modelName]);
+      expect(generator.configs, hasLength(1));
+      expect(generator.configs.single.responseMimeType, 'application/json');
+      expect(generator.configs.single.responseSchema, isNotNull);
+    });
+
+    test('sends only the note title and content as note data', () async {
+      final generator = FakeStructuredGenerator((_, _) => validQuizResponse());
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await repository.generateQuiz(note);
+
+      final parts = generator.prompts.single;
+      expect(parts[1], contains('Note title: TCP'));
+      expect(parts[1], contains('Note content:\nReliable transport'));
+      expect(parts[1], isNot(contains('note-id')));
+      expect(parts[1], isNot(contains('subject-id')));
+      expect(parts[1], isNot(contains('old summary')));
+      expect(parts[1], isNot(contains('2026')));
+    });
+
+    test('throws AiFailure for an invalid response', () async {
+      final generator = FakeStructuredGenerator(
+        (_, _) => jsonEncode({'questions': []}),
+      );
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await expectLater(
+        repository.generateQuiz(note),
+        throwsA(
+          isA<AiFailure>().having(
+            (failure) => failure.message,
+            'message',
+            "AI couldn't generate this. Try again.",
+          ),
+        ),
+      );
+    });
+
+    test('maps quota errors to the busy message', () async {
+      final generator = FakeStructuredGenerator(
+        (_, _) => throw FirebaseAIException('QUOTA_EXCEEDED'),
+      );
+      final repository = StudyAiRepositoryImpl(
+        structuredGeneratorFactory: generator.call,
+      );
+
+      await expectLater(
+        repository.generateQuiz(note),
         throwsA(
           isA<AiFailure>().having(
             (failure) => failure.message,

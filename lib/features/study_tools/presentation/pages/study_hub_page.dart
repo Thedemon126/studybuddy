@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studybuddy/core/di/injection.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/quiz_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:studybuddy/features/study_tools/presentation/cubit/summary_state.dart';
 import 'package:studybuddy/features/study_tools/presentation/widgets/flashcards_tab.dart';
@@ -19,9 +20,14 @@ class StudyHubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          sl<SummaryCubit>()..load(subjectId: subjectId, noteId: noteId),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              sl<SummaryCubit>()..load(subjectId: subjectId, noteId: noteId),
+        ),
+        BlocProvider(create: (_) => sl<QuizCubit>()),
+      ],
       child: const _StudyHubView(),
     );
   }
@@ -36,8 +42,8 @@ class _StudyHubView extends StatelessWidget {
       length: 3,
       child: BlocBuilder<SummaryCubit, SummaryState>(
         builder: (context, state) {
-          final title = state.note?.title ?? 'Study';
-          final content = state.note?.content ?? '';
+          final note = state.note;
+          final title = note?.title ?? 'Study';
           return Scaffold(
             appBar: AppBar(
               title: Text(title),
@@ -52,8 +58,8 @@ class _StudyHubView extends StatelessWidget {
             body: TabBarView(
               children: [
                 const SummaryTab(),
-                QuizTab(noteContent: content),
-                FlashcardsTab(noteContent: content),
+                QuizTab(note: note),
+                FlashcardsTab(noteContent: note?.content ?? ''),
               ],
             ),
           );

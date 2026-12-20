@@ -7,6 +7,9 @@ abstract final class AiConfig {
   /// Minimum note content length required before AI tools can run.
   static const int minNoteLength = 200;
 
+  /// Number of questions in one generated quiz.
+  static const int quizSize = 5;
+
   /// Maximum character length for note content sent to the model.
   static const int maxNoteContentLength = 20000;
 }

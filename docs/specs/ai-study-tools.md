@@ -28,9 +28,9 @@ Turn a passive note into active revision: a short summary to re-read, a quiz to 
 - [x] **AC5** — Given the note was edited after the summary (`updatedAt > summaryUpdatedAt`), I see "Your note changed since this summary".
 
 **Quiz (F3.2)**
-- [ ] **AC6** — When I tap *Generate quiz*, I get exactly 5 multiple-choice questions, each with 4 options and exactly 1 correct answer.
-- [ ] **AC7** — I answer one question at a time. After answering I see right/wrong and a one-sentence explanation.
-- [ ] **AC8** — At the end I see my score (x/5) and can *Retry same quiz* or *New quiz*.
+- [x] **AC6** — When I tap *Generate quiz*, I get exactly 5 multiple-choice questions, each with 4 options and exactly 1 correct answer.
+- [x] **AC7** — I answer one question at a time. After answering I see right/wrong and a one-sentence explanation.
+- [x] **AC8** — At the end I see my score (x/5) and can *Retry same quiz* or *New quiz*.
 
 **Flashcards (F3.3)** — Should
 - [ ] **AC9** — When I tap *Generate flashcards*, I get 8 cards (front: question or term, back: answer, ≤ 30 words).
@@ -40,7 +40,7 @@ Turn a passive note into active revision: a short summary to re-read, a quiz to 
 - [x] **AC11** — If generation fails or the response is not valid, I see "AI couldn't generate this. Try again." with a *Retry* button, and the app never crashes.
 - [x] **AC12** — Only the note's title and content are sent to the model.
 
-> Scope note: AC11 and AC12 are implemented for the summary slice only. Quiz and flashcard generation remain disabled placeholders in this slice.
+> Scope note: AC11 and AC12 are implemented for the summary and quiz slices. Flashcard generation remains a disabled placeholder in this slice.
 
 ## 4. UI
 
