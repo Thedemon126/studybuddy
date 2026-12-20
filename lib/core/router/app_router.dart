@@ -10,6 +10,7 @@ import 'package:studybuddy/features/auth/presentation/pages/profile_page.dart';
 import 'package:studybuddy/features/auth/presentation/pages/register_page.dart';
 import 'package:studybuddy/features/notes/presentation/pages/note_editor_page.dart';
 import 'package:studybuddy/features/notes/presentation/pages/subject_notes_page.dart';
+import 'package:studybuddy/features/study_tools/presentation/pages/study_hub_page.dart';
 import 'package:studybuddy/features/subjects/domain/entities/subject.dart';
 import 'package:studybuddy/features/subjects/presentation/pages/subjects_page.dart';
 
@@ -104,25 +105,12 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.studyHub,
-        builder: (_, state) => _PlaceholderPage(
-          title: 'Study Hub (${state.pathParameters['noteId']})',
+        builder: (_, state) => StudyHubPage(
+          subjectId: state.pathParameters['subjectId']!,
+          noteId: state.pathParameters['noteId']!,
         ),
       ),
       GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfilePage()),
     ],
   );
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(title)),
-    );
-  }
 }

@@ -4,6 +4,9 @@ abstract final class AiConfig {
   /// https://firebase.google.com/docs/ai-logic/models).
   static const String modelName = 'gemini-4-hydrogen';
 
+  /// Minimum note content length required before AI tools can run.
+  static const int minNoteLength = 200;
+
   /// Maximum character length for note content sent to the model.
   static const int maxNoteContentLength = 20000;
 }

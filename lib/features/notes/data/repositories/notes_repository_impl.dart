@@ -125,6 +125,28 @@ class NotesRepositoryImpl implements NotesRepository {
   }
 
   @override
+  Future<void> updateSummary({
+    required String subjectId,
+    required String noteId,
+    required String summary,
+  }) async {
+    final uid = _requireUid();
+    try {
+      await _notes(
+        uid,
+        subjectId,
+      ).doc(noteId).update(NoteModel.toSummaryUpdateMap(summary: summary));
+    } on FirebaseException catch (e) {
+      if (e.code == 'not-found') {
+        throw const NotFoundFailure('This note was deleted');
+      }
+      throw _mapFirestoreException(e);
+    } catch (_) {
+      throw const NetworkFailure('Unable to save summary. Try again.');
+    }
+  }
+
+  @override
   Future<void> deleteNote({
     required String subjectId,
     required String noteId,

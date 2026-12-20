@@ -8,6 +8,7 @@ class Note extends Equatable {
     required this.title,
     required this.content,
     this.summary,
+    this.summaryUpdatedAt,
     this.updatedAt,
   });
 
@@ -16,6 +17,7 @@ class Note extends Equatable {
   final String title;
   final String content;
   final String? summary;
+  final DateTime? summaryUpdatedAt;
   final DateTime? updatedAt;
 
   @override
@@ -25,6 +27,7 @@ class Note extends Equatable {
     title,
     content,
     summary,
+    summaryUpdatedAt,
     updatedAt,
   ];
 }

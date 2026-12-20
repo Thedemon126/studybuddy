@@ -6,10 +6,12 @@ void main() {
   group('NoteModel', () {
     test('fromMap and toEntity convert Firestore data including summary', () {
       final updatedAt = DateTime.utc(2026, 3, 2, 14, 0);
+      final summaryUpdatedAt = DateTime.utc(2026, 3, 2, 13, 0);
       final model = NoteModel.fromMap('n-1', 'sub-1', {
         'title': 'TCP',
         'content': 'Reliable transport',
         'summary': 'Short summary',
+        'summaryUpdatedAt': Timestamp.fromDate(summaryUpdatedAt),
         'updatedAt': Timestamp.fromDate(updatedAt),
       });
 
@@ -20,6 +22,7 @@ void main() {
       expect(entity.title, 'TCP');
       expect(entity.content, 'Reliable transport');
       expect(entity.summary, 'Short summary');
+      expect(entity.summaryUpdatedAt?.toUtc(), summaryUpdatedAt);
       expect(entity.updatedAt?.toUtc(), updatedAt);
     });
 
@@ -50,6 +53,17 @@ void main() {
       expect(map.containsKey('summary'), isFalse);
       expect(map.containsKey('summaryUpdatedAt'), isFalse);
       expect(map['updatedAt'], isA<FieldValue>());
+    });
+
+    test('toSummaryUpdateMap writes summary and summaryUpdatedAt', () {
+      final map = NoteModel.toSummaryUpdateMap(summary: '- Short summary');
+
+      expect(map['summary'], '- Short summary');
+      expect(map['summaryUpdatedAt'], isA<FieldValue>());
+      expect(map.containsKey('title'), isFalse);
+      expect(map.containsKey('content'), isFalse);
+      expect(map.containsKey('createdAt'), isFalse);
+      expect(map.containsKey('updatedAt'), isFalse);
     });
   });
 }

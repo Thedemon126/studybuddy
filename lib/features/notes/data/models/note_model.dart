@@ -9,6 +9,7 @@ class NoteModel {
     required this.title,
     required this.content,
     this.summary,
+    this.summaryUpdatedAt,
     this.updatedAt,
   });
 
@@ -17,6 +18,7 @@ class NoteModel {
   final String title;
   final String content;
   final String? summary;
+  final DateTime? summaryUpdatedAt;
   final DateTime? updatedAt;
 
   /// Builds a [NoteModel] from a Firestore document snapshot.
@@ -27,12 +29,17 @@ class NoteModel {
   ) {
     final rawUpdatedAt = map['updatedAt'];
     final updatedAt = rawUpdatedAt is Timestamp ? rawUpdatedAt.toDate() : null;
+    final rawSummaryUpdatedAt = map['summaryUpdatedAt'];
+    final summaryUpdatedAt = rawSummaryUpdatedAt is Timestamp
+        ? rawSummaryUpdatedAt.toDate()
+        : null;
     return NoteModel(
       id: id,
       subjectId: subjectId,
       title: (map['title'] as String?) ?? '',
       content: (map['content'] as String?) ?? '',
       summary: map['summary'] as String?,
+      summaryUpdatedAt: summaryUpdatedAt,
       updatedAt: updatedAt,
     );
   }
@@ -59,6 +66,12 @@ class NoteModel {
     'updatedAt': FieldValue.serverTimestamp(),
   };
 
+  /// Map written when saving an AI summary for a note.
+  static Map<String, Object?> toSummaryUpdateMap({required String summary}) => {
+    'summary': summary,
+    'summaryUpdatedAt': FieldValue.serverTimestamp(),
+  };
+
   /// Converts this data model into a pure-Dart [Note] entity.
   Note toEntity() => Note(
     id: id,
@@ -66,6 +79,7 @@ class NoteModel {
     title: title,
     content: content,
     summary: summary,
+    summaryUpdatedAt: summaryUpdatedAt,
     updatedAt: updatedAt,
   );
 }

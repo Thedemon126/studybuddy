@@ -24,6 +24,10 @@ import 'package:studybuddy/features/notes/domain/usecases/update_note.dart';
 import 'package:studybuddy/features/notes/domain/usecases/watch_notes.dart';
 import 'package:studybuddy/features/notes/presentation/cubit/note_editor_cubit.dart';
 import 'package:studybuddy/features/notes/presentation/cubit/notes_cubit.dart';
+import 'package:studybuddy/features/study_tools/data/repositories/study_ai_repository_impl.dart';
+import 'package:studybuddy/features/study_tools/domain/repositories/study_ai_repository.dart';
+import 'package:studybuddy/features/study_tools/domain/usecases/summarize_note.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/summary_cubit.dart';
 import 'package:studybuddy/features/subjects/data/repositories/subjects_repository_impl.dart';
 import 'package:studybuddy/features/subjects/domain/repositories/subjects_repository.dart';
 import 'package:studybuddy/features/subjects/domain/usecases/create_subject.dart';
@@ -51,6 +55,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<NotesRepository>(
     () => NotesRepositoryImpl(sl(), sl()),
   );
+  sl.registerLazySingleton<StudyAiRepository>(() => StudyAiRepositoryImpl());
 
   // Use cases — Auth
   sl.registerLazySingleton(() => WatchAuthState(sl()));
@@ -75,6 +80,9 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => UpdateNote(sl()));
   sl.registerLazySingleton(() => DeleteNote(sl()));
 
+  // Use cases — Study tools
+  sl.registerLazySingleton(() => SummarizeNote(sl(), sl()));
+
   // Cubits — Auth
   sl.registerFactory(() => LoginCubit(sl()));
   sl.registerFactory(() => RegisterCubit(sl()));
@@ -85,4 +93,5 @@ Future<void> initDependencies() async {
   sl.registerFactory(() => SubjectsCubit(sl(), sl(), sl(), sl(), sl()));
   sl.registerFactory(() => NotesCubit(sl(), sl(), sl(), sl()));
   sl.registerFactory(() => NoteEditorCubit(sl(), sl(), sl(), sl()));
+  sl.registerFactory(() => SummaryCubit(sl(), sl()));
 }

@@ -19,5 +19,11 @@ abstract interface class NotesRepository {
     required String content,
   });
 
+  Future<void> updateSummary({
+    required String subjectId,
+    required String noteId,
+    required String summary,
+  });
+
   Future<void> deleteNote({required String subjectId, required String noteId});
 }

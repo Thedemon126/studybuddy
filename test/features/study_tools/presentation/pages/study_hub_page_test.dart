@@ -1,0 +1,98 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:studybuddy/core/di/injection.dart';
+import 'package:studybuddy/features/notes/domain/entities/note.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/summary_cubit.dart';
+import 'package:studybuddy/features/study_tools/presentation/cubit/summary_state.dart';
+import 'package:studybuddy/features/study_tools/presentation/pages/study_hub_page.dart';
+
+class MockSummaryCubit extends MockCubit<SummaryState>
+    implements SummaryCubit {}
+
+void main() {
+  late MockSummaryCubit cubit;
+
+  setUp(() async {
+    await sl.reset();
+    cubit = MockSummaryCubit();
+    when(
+      () => cubit.load(
+        subjectId: any(named: 'subjectId'),
+        noteId: any(named: 'noteId'),
+      ),
+    ).thenAnswer((_) async {});
+    when(() => cubit.generate()).thenAnswer((_) async {});
+    sl.registerFactory<SummaryCubit>(() => cubit);
+  });
+
+  tearDown(() async {
+    await sl.reset();
+  });
+
+  Widget buildSubject() => const MaterialApp(
+    home: StudyHubPage(subjectId: 'sub-1', noteId: 'n-1'),
+  );
+
+  testWidgets('shows the note title and three study tabs without generating', (
+    tester,
+  ) async {
+    final note = Note(
+      id: 'n-1',
+      subjectId: 'sub-1',
+      title: 'TCP Notes',
+      content: 'x' * 250,
+    );
+    whenListen(
+      cubit,
+      const Stream<SummaryState>.empty(),
+      initialState: SummaryState(status: SummaryStatus.success, note: note),
+    );
+
+    await tester.pumpWidget(buildSubject());
+    await tester.pumpAndSettle();
+
+    expect(find.text('TCP Notes'), findsOneWidget);
+    expect(find.text('Summary'), findsOneWidget);
+    expect(find.text('Quiz'), findsOneWidget);
+    expect(find.text('Flashcards'), findsOneWidget);
+    verify(() => cubit.load(subjectId: 'sub-1', noteId: 'n-1')).called(1);
+    verifyNever(() => cubit.generate());
+  });
+
+  testWidgets('disables every Generate button for a short note', (
+    tester,
+  ) async {
+    const note = Note(
+      id: 'n-1',
+      subjectId: 'sub-1',
+      title: 'Short',
+      content: 'Too short',
+    );
+    whenListen(
+      cubit,
+      const Stream<SummaryState>.empty(),
+      initialState: const SummaryState(
+        status: SummaryStatus.success,
+        note: note,
+      ),
+    );
+
+    await tester.pumpWidget(buildSubject());
+    await tester.pumpAndSettle();
+
+    FilledButton button(String label) =>
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, label));
+
+    expect(button('Generate summary').onPressed, isNull);
+
+    await tester.tap(find.text('Quiz'));
+    await tester.pumpAndSettle();
+    expect(button('Generate quiz').onPressed, isNull);
+
+    await tester.tap(find.text('Flashcards'));
+    await tester.pumpAndSettle();
+    expect(button('Generate flashcards').onPressed, isNull);
+  });
+}
